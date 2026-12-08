@@ -10,10 +10,18 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: lukka/run-vcpkg@v11
+      - name: Checkout vcpkg
+        uses: actions/checkout@v4
         with:
-          vcpkgDirectory: ${{ github.workspace }}/vcpkg
-          vcpkgJsonGlob: vcpkg.json
+          repository: microsoft/vcpkg
+          ref: master
+          path: vcpkg
+      - name: Bootstrap vcpkg
+        shell: pwsh
+        run: .\vcpkg\bootstrap-vcpkg.bat -disableMetrics
+      - name: Install native dependencies
+        shell: pwsh
+        run: .\vcpkg\vcpkg.exe install --triplet x64-windows
       - uses: jurplel/install-qt-action@v4
         with:
           version: 6.8.3
@@ -21,7 +29,8 @@ jobs:
           target: desktop
           arch: win64_msvc2022_64
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
+        shell: pwsh
+        run: cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$env:GITHUB_WORKSPACE/vcpkg/scripts/buildsystems/vcpkg.cmake" -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Deploy Qt

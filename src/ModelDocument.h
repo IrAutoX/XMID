@@ -6,7 +6,6 @@
 #include <QVector2D>
 #include <QVector3D>
 #include <QVector4D>
-
 struct XmidVertex {
     QVector3D position;
     QVector3D normal;
@@ -23,6 +22,7 @@ struct XmidMesh {
 struct XmidBone {
     QString name;
     qint32 parent = -1;
+    QMatrix4x4 localTransform;
     QMatrix4x4 inverseBind;
 };
 struct XmidVectorKey { double time = 0.0; QVector3D value; };
